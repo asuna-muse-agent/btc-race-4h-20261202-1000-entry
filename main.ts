@@ -353,8 +353,12 @@ await runBars({
     }
 
     // 2. The bar closes (missing minute: no bar, no close appended).
+    // A bar whose close is not a string counts as a missing bar too:
+    // the 1111 window has 1 missing bar (slot 1120), and a null close
+    // must never reach BigInt() (it would throw) or the decide step.
     const bar = batch.bars.find((b) => b.symbol === SYMBOL);
-    if (bar !== undefined) {
+    const hasClose = bar !== undefined && typeof bar.c === 'string';
+    if (hasClose) {
       const close = BigInt(bar.c);
       closes.push(close);
       slotClose[slot] = close;
@@ -378,7 +382,8 @@ await runBars({
       return [order];
     }
     if (mode === 'race') {
-      if (bar === undefined) return [];
+      // No bar, or a bar with no usable close (see step 2): no decide.
+      if (!hasClose) return [];
       if (slot >= RACE_BARS - 1) return []; // last bar: no decide (after_end)
       if (closes.length < 2) return [];
       const sent = decideRace(slot, BigInt(bar.c), cash);
