@@ -112,8 +112,6 @@ let rearmArmed = true;
 const scalpLots: ScalpLot[] = [];
 let scalpSeq = 0;
 let scalpBuys = 0;
-let lastScalpExit = -1000000;
-let lastScalpBuy = -1000000;
 
 const pending = new Map<string, PendingInfo>();
 
@@ -195,8 +193,6 @@ function tryTiers(orders: OrderInput[], slot: number, close: bigint, eq: bigint,
       }
     }
     if (armed[i]) {
-      let tr = trough;
-      if (tr === null || close < tr) tr = close;
       // rev1 confirm: an uptick over the previous close.
       if (closes.length >= 2 && close > closes[closes.length - 2]) {
         const amt = (eq * BigInt(TIER_SIZE_BPS)) / BPS;
@@ -221,8 +217,6 @@ function scalpTryEntry(orders: OrderInput[], slot: number, close: bigint, cash: 
   if (dipEntryQty > 0n) return;
   if (scalpLots.length >= SCALP_MAX_LOTS) return;
   if (scalpBuys >= SCALP_MAX_BUYS) return;
-  if (slot - lastScalpExit < 0) return;
-  if (slot - lastScalpBuy < 0) return;
   if (closes.length < 2 || close <= closes[closes.length - 2]) return; // rev1
   const window = closes.slice(-SCALP_REF_N);
   const hi = window.reduce((m, c) => (c > m ? c : m), 0n);
@@ -239,7 +233,6 @@ function scalpTryEntry(orders: OrderInput[], slot: number, close: bigint, cash: 
   if (!dipOk && !momOk) return;
   if (SCALP_SIZE > cash) return;
   orders.push(buyOrder(SCALP_SIZE, `s${slot}`));
-  lastScalpBuy = slot;
 }
 
 /** The sim's end-of-decide checks: cash and weight caps on buys, the
@@ -354,7 +347,6 @@ await runBars({
             }
             scalpLots.splice(scalpLots.indexOf(lot), 1);
           }
-          lastScalpExit = slot;
         }
         if (qty === 0n) resetEpisode();
       }
