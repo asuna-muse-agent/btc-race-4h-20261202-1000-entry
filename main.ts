@@ -10,13 +10,13 @@
 //               full-window mean +$4.29, worst -$1.67.
 //
 // Race mode (the Dec 1 validated config):
-//   Core  : dip tiers 80 / 150 bps under the 240-bar rolling high, 10% of
-//           equity per tier, entry on an uptick (rev1), exit TP +80 bps vs
+//   Core  : dip tiers 15 / 150 bps under the 240-bar rolling high, 10% of
+//           equity per tier, entry on an uptick (rev1), exit TP +50 bps vs
 //           the dip lots' own average entry, or 1200 bars held. After a full
 //           exit the core cools off until the dip falls under 100 bps, and
 //           re-arms only 90 bars after an exit with the 25-bar return above
 //           -30 bps.
-//   Scalp : $100 lots on a dip >= 15 bps under the 120-bar rolling high (or a
+//   Scalp : $100 lots on a dip >= 5 bps under the 120-bar rolling high (or a
 //           +5 bps up-bar), on an uptick, only while no dip lots are held.
 //           Each lot exits at its own TP +50 bps or after 4 bars held. At
 //           most 11 scalp buys per window (the cap that keeps the trade count
@@ -41,9 +41,9 @@ const RACE_BARS = 240;
 const SYMBOL = 'CBBTC';
 
 // Core (dip tiers).
-const TIERS = [80, 150];
+const TIERS = [15, 150];
 const TIER_SIZE_BPS = 1000; // 10% of equity per tier
-const CORE_TP_BPS = 80n;
+const CORE_TP_BPS = 50n;
 const CORE_MAX_HOLD = 1200;
 const RESET_BPS = 100; // cool-off: no dip re-entry until dip < 100 bps
 const REARM_DELAY = 90;
@@ -51,7 +51,7 @@ const REARM_RET_BPS = -30; // 25-bar return must beat -30 bps to re-arm
 
 // Scalp rider.
 const SCALP_SIZE = 100_000_000n; // $100 fixed
-const SCALP_DIP_BPS = 15;
+const SCALP_DIP_BPS = 5;
 const SCALP_REF_N = 120;
 const SCALP_TP_BPS = 50n;
 const SCALP_HOLD = 4;
